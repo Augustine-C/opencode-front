@@ -8,6 +8,7 @@
         "**/*.test.*",
         "**/*.spec.*",
         "**/*.stories.*",
+        "**/*.lab.*",
         "test/**",
         "tests/**",
         "e2e/**",
@@ -25,6 +26,7 @@
         "**/*.test.*",
         "**/*.spec.*",
         "**/*.stories.*",
+        "**/*.lab.*",
         "test/**",
         "tests/**",
         "e2e/**",
@@ -43,6 +45,7 @@
         "**/*.test.*",
         "**/*.spec.*",
         "**/*.stories.*",
+        "**/*.lab.*",
         "test/**",
         "tests/**",
         "e2e/**",
@@ -124,6 +127,7 @@
         "**/*.test.*",
         "**/*.spec.*",
         "**/*.stories.*",
+        "**/*.lab.*",
         "test/**",
         "tests/**",
         "e2e/**",
@@ -141,7 +145,12 @@
         "src/proxy.ts",
         "src/proxy-machine.ts",
         "src/preview-path.ts",
-        "src/workspace.ts"
+        "src/workspace.ts",
+        "src/stream.ts",
+        "src/stream-mux.ts",
+        "src/stream-wire.ts",
+        "src/egress-policy.ts",
+        "src/tunnel-host.ts"
       ]
     },
     {
@@ -372,7 +381,6 @@
       "files": [
         "packages/app/AGENTS.md",
         "packages/app/package.json",
-        "packages/app/src/custom-elements.d.ts",
         "packages/app/tsconfig.json",
         "packages/app/vite.config.ts",
         "packages/app/vite.icons.ts",

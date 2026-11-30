@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/anomalyco/opencode",
-  "commit": "fc31a485317970bcf6be7b431a9830aaef875731",
-  "version": "2.4.2",
+  "commit": "4e517ca4987fd57daffef1b47dd16c31c165b114",
+  "version": "2.4.3",
   "packages": [
     "app",
     "ui",
@@ -33,7 +33,12 @@
       "src/proxy.ts",
       "src/proxy-machine.ts",
       "src/preview-path.ts",
-      "src/workspace.ts"
+      "src/workspace.ts",
+      "src/stream.ts",
+      "src/stream-mux.ts",
+      "src/stream-wire.ts",
+      "src/egress-policy.ts",
+      "src/tunnel-host.ts"
     ],
     "plugin": [
       "src/gui",

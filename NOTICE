@@ -5,10 +5,10 @@ of OpenCode v2:
 
   Upstream project: OpenCode
   Repository: https://github.com/anomalyco/opencode
-  Source version: 2.4.2
-  Source commit: fc31a485317970bcf6be7b431a9830aaef875731
+  Source version: 2.4.3
+  Source commit: 4e517ca4987fd57daffef1b47dd16c31c165b114
   Source snapshot:
-    https://github.com/anomalyco/opencode/tree/fc31a485317970bcf6be7b431a9830aaef875731
+    https://github.com/anomalyco/opencode/tree/4e517ca4987fd57daffef1b47dd16c31c165b114
 
 The upstream copyright notice is retained unchanged:
 
@@ -26,3 +26,7 @@ License. See LICENSE for the full license text.
 
 Third-party dependencies and assets retain their respective licenses and
 copyright notices. This notice supplements and does not replace those notices.
+
+The bundled OpenMono fonts retain their SIL Open Font License and copyright
+notices in packages/app/public/assets/OpenMono-OFL.txt. The web build ships
+that license at assets/OpenMono-OFL.txt.
