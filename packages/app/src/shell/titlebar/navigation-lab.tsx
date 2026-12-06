@@ -3,12 +3,12 @@ import { createMemoryHistory, MemoryRouter, Route } from "@solidjs/router"
 import { createEffect, on, Show } from "solid-js"
 import {
   createMemoryStorage,
-  createStoryFetch,
-  DialogStoryRuntime,
-  STORY_DIRECTORY,
-  STORY_PROJECTS,
-  STORY_SERVER,
-} from "@/lab/dialog-story-runtime"
+  createLabFetch,
+  DialogLabRuntime,
+  LAB_DIRECTORY,
+  LAB_PROJECTS,
+  LAB_SERVER,
+} from "@/lab/dialog-runtime"
 import type { Platform } from "@/runtime/platform/platform"
 import { ServerConnection } from "@/runtime/server/registry"
 import { useGlobal } from "@/runtime/server/runtime"
@@ -19,9 +19,9 @@ import type { SidebarViewState } from "./sidebar-view"
 import { TitlebarTabStrip } from "./tab-strip"
 import "./titlebar.css"
 
-const server = ServerConnection.key(STORY_SERVER)
+const server = ServerConnection.key(LAB_SERVER)
 
-const projects = STORY_PROJECTS.map((project) =>
+const projects = LAB_PROJECTS.map((project) =>
   project.id === "prj_docs" ? { ...project, name: "Developer documentation and integration guides" } : project,
 ) satisfies ProjectListOutput
 
@@ -53,9 +53,9 @@ const sessions = [
 ]
 
 // All fetches and writes belong to one mount. The rest of the server (including the event stream)
-// comes from the same fixture the standalone dialog stories use.
+// comes from the same fixture the standalone dialog pages use.
 function navigationFetch(): typeof fetch {
-  const fallback = createStoryFetch()
+  const fallback = createLabFetch()
 
   const records = new Map(sessions.map((item) => [item.id, structuredClone(item)]))
 
@@ -101,8 +101,8 @@ function navigationFetch(): typeof fetch {
 
 type Preset = "sessions" | "draft" | "crowded" | "projects" | "collapsed"
 
-export function NavigationStory(props: { preset: Preset; width: number }) {
-  const draft: Tab = { type: "draft", server, directory: STORY_DIRECTORY, draftID: "navigation-draft" }
+export function NavigationLab(props: { preset: Preset; width: number }) {
+  const draft: Tab = { type: "draft", server, directory: LAB_DIRECTORY, draftID: "navigation-draft" }
 
   const open = props.preset === "crowded" ? sessions : sessions.slice(0, 4)
 
@@ -138,12 +138,12 @@ export function NavigationStory(props: { preset: Preset; width: number }) {
       <Route
         path="*all"
         component={() => (
-          <DialogStoryRuntime platform={platform}>
+          <DialogLabRuntime platform={platform}>
             <NavigationSurface
               sidebar={props.preset === "projects" || props.preset === "collapsed"}
               width={props.width}
             />
-          </DialogStoryRuntime>
+          </DialogLabRuntime>
         )}
       />
     </MemoryRouter>
@@ -197,7 +197,7 @@ function NavigationSurface(props: { sidebar: boolean; width: number }) {
       >
         <SidebarCustomized
           currentTab={route.currentTab()}
-          onNewSession={() => void tabs.newDraft({ server, directory: STORY_DIRECTORY })}
+          onNewSession={() => void tabs.newDraft({ server, directory: LAB_DIRECTORY })}
         >
           {strip}
         </SidebarCustomized>

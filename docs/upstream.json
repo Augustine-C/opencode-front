@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/anomalyco/opencode",
-  "commit": "4e517ca4987fd57daffef1b47dd16c31c165b114",
-  "version": "2.4.3",
+  "commit": "891bb1ba27226896e237752663fa4d9e5067ed1d",
+  "version": "2.4.5",
   "packages": [
     "app",
     "ui",

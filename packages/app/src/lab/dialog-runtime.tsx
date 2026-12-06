@@ -1,4 +1,4 @@
-import type { IntegrationInfo, PluginInfo } from "@opencode/client/promise"
+import type { IntegrationInfo, PluginInfo, UsageLimitsInfo } from "@opencode/client/promise"
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query"
 import type { ParentProps } from "solid-js"
 import { LocalProvider } from "@/providers/models/selection"
@@ -14,24 +14,24 @@ import { ProjectIconsProvider } from "@/shell/layout/project-icons"
 import { TabsProvider } from "@/shell/tabs/tabs"
 import { LocationProvider } from "@/workspaces/location"
 
-const STORY_SERVER_URL = "http://localhost:0"
+const LAB_SERVER_URL = "http://localhost:0"
 
-const STORY_UNAUTHORIZED_URL = "http://locked.opencode.local:4096"
+const LAB_UNAUTHORIZED_URL = "http://locked.opencode.local:4096"
 
-const STORY_HOME = "/Users/alex"
+const LAB_HOME = "/Users/alex"
 
-export const STORY_DIRECTORY = "/Users/alex/work/opencode"
+export const LAB_DIRECTORY = "/Users/alex/work/opencode"
 
-export const STORY_SERVER: ServerConnection.Http = {
+export const LAB_SERVER: ServerConnection.Http = {
   type: "http",
   displayName: "This computer",
-  http: { url: STORY_SERVER_URL },
+  http: { url: LAB_SERVER_URL },
 }
 
-export const STORY_LOCKED_SERVER: ServerConnection.Http = {
+export const LAB_LOCKED_SERVER: ServerConnection.Http = {
   type: "http",
   displayName: "Staging server",
-  http: { url: STORY_UNAUTHORIZED_URL },
+  http: { url: LAB_UNAUTHORIZED_URL },
 }
 
 type DirectoryEntry = {
@@ -42,7 +42,7 @@ type DirectoryEntry = {
 const directoryTree = {
   "/": [{ name: "Users", type: "directory" }],
   "/Users": [{ name: "alex", type: "directory" }],
-  [STORY_HOME]: [
+  [LAB_HOME]: [
     { name: "work", type: "directory" },
     { name: "notes", type: "directory" },
   ],
@@ -51,7 +51,7 @@ const directoryTree = {
     { name: "docs", type: "directory" },
     { name: "website", type: "directory" },
   ],
-  [STORY_DIRECTORY]: [
+  [LAB_DIRECTORY]: [
     { name: ".git", type: "directory" },
     { name: "apps", type: "directory" },
     { name: "docs", type: "directory" },
@@ -59,15 +59,15 @@ const directoryTree = {
     { name: "package.json", type: "file" },
     { name: "README.md", type: "file" },
   ],
-  [`${STORY_DIRECTORY}/apps`]: [
+  [`${LAB_DIRECTORY}/apps`]: [
     { name: "desktop", type: "directory" },
     { name: "web", type: "directory" },
   ],
-  [`${STORY_DIRECTORY}/docs`]: [
+  [`${LAB_DIRECTORY}/docs`]: [
     { name: "architecture.md", type: "file" },
     { name: "dialogs.md", type: "file" },
   ],
-  [`${STORY_DIRECTORY}/packages`]: [
+  [`${LAB_DIRECTORY}/packages`]: [
     { name: "app", type: "directory" },
     { name: "core", type: "directory" },
     { name: "ui", type: "directory" },
@@ -82,11 +82,11 @@ const directoryTree = {
   ],
 } satisfies Record<string, DirectoryEntry[]>
 
-export const STORY_PROJECTS = [
+export const LAB_PROJECTS = [
   {
     id: "prj_opencode",
-    worktree: STORY_DIRECTORY,
-    canonical: STORY_DIRECTORY,
+    worktree: LAB_DIRECTORY,
+    canonical: LAB_DIRECTORY,
     name: "opencode",
     vcs: "git" as const,
     sandboxes: ["/Users/alex/work/opencode-dialogs"],
@@ -424,10 +424,10 @@ function noContentResponse() {
 
 function locationEnvelope(directory: string) {
   const project =
-    STORY_PROJECTS.find(
+    LAB_PROJECTS.find(
       (item) =>
         directory === item.worktree || directory.startsWith(`${item.worktree}/`) || item.sandboxes.includes(directory),
-    ) ?? STORY_PROJECTS[0]
+    ) ?? LAB_PROJECTS[0]
 
   return {
     directory,
@@ -494,17 +494,19 @@ function findMatchingPaths(root: string, query: string, type: string | null) {
   )
 }
 
-type DialogStoryRuntimeOptions = {
+type DialogLabRuntimeOptions = {
   servers?: ServerConnection.Any[]
   platform?: Platform
   /** Replaces fixture integrations with the same id. */
   integrations?: IntegrationInfo[]
+  /** The Console usage limits the location reports; signed out (`null`) by default. */
+  usageLimits?: UsageLimitsInfo | null
 }
 
 const REDIRECT_PASTE = ["openai", "gitlab", "snowflake-cortex"]
 
 /** Package plugins for the Plugins tab: two with a newer version, so its update controls show. */
-const storyPlugins: PluginInfo[] = [
+const labPlugins: PluginInfo[] = [
   {
     id: "wakatime",
     source: { type: "package", target: "opencode-wakatime@latest", version: "1.2.0", outdated: true },
@@ -525,7 +527,10 @@ const storyPlugins: PluginInfo[] = [
   },
 ]
 
-export function createStoryFetch(overrides: IntegrationInfo[] = []): typeof fetch {
+export function createLabFetch(
+  overrides: IntegrationInfo[] = [],
+  usageLimits: UsageLimitsInfo | null = null,
+): typeof fetch {
   const integrations = [
     ...overrides,
     ...fixtureIntegrations.filter((item) => !overrides.some((override) => override.id === item.id)),
@@ -536,14 +541,14 @@ export function createStoryFetch(overrides: IntegrationInfo[] = []): typeof fetc
   const handler = async (input: RequestInfo | URL, init?: RequestInit) => {
     const raw = input instanceof Request ? input.url : input
 
-    const url = new URL(raw, STORY_SERVER_URL)
+    const url = new URL(raw, LAB_SERVER_URL)
 
-    if (url.origin === new URL(STORY_UNAUTHORIZED_URL).origin) {
+    if (url.origin === new URL(LAB_UNAUTHORIZED_URL).origin) {
       return errorResponse("UnauthorizedError", "Authentication required", 401)
     }
 
     const directory =
-      url.searchParams.get("location[directory]") ?? url.searchParams.get("directory") ?? STORY_DIRECTORY
+      url.searchParams.get("location[directory]") ?? url.searchParams.get("directory") ?? LAB_DIRECTORY
 
     const location = locationEnvelope(directory)
 
@@ -557,7 +562,7 @@ export function createStoryFetch(overrides: IntegrationInfo[] = []): typeof fetc
       const stream = new ReadableStream<Uint8Array>({
         start(controller) {
           controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify({ id: "evt_story_1", type: "server.connected", data: {} })}\n\n`),
+            encoder.encode(`data: ${JSON.stringify({ id: "evt_lab_1", type: "server.connected", data: {} })}\n\n`),
           )
 
           signal?.addEventListener("abort", () => controller.error(signal.reason), { once: true })
@@ -575,19 +580,19 @@ export function createStoryFetch(overrides: IntegrationInfo[] = []): typeof fetc
         version: "2.0.0",
         pid: 1,
         hostname: "MacBook-Pro",
-        urls: [STORY_SERVER_URL],
+        urls: [LAB_SERVER_URL],
         paths: { tmp: "/tmp/opencode" },
       })
     }
 
     if (pathname === "/api/location") return jsonResponse(location)
 
-    if (pathname === "/api/project") return jsonResponse(STORY_PROJECTS)
+    if (pathname === "/api/project") return jsonResponse(LAB_PROJECTS)
 
     if (pathname === "/api/worktree") {
       const projectID = url.searchParams.get("projectID")
 
-      const project = STORY_PROJECTS.find((item) => item.id === projectID) ?? STORY_PROJECTS[0]
+      const project = LAB_PROJECTS.find((item) => item.id === projectID) ?? LAB_PROJECTS[0]
 
       return jsonResponse([
         { directory: project.worktree },
@@ -652,7 +657,7 @@ export function createStoryFetch(overrides: IntegrationInfo[] = []): typeof fetc
         return jsonResponse({
           location,
           data: {
-            attemptID: "con_story_1",
+            attemptID: "con_lab_1",
             // Device sign-ins show a code; some browser sign-ins also take the redirect URL pasted from another device.
             url:
               integrationID === "github-copilot" || integrationID === "xai"
@@ -673,7 +678,7 @@ export function createStoryFetch(overrides: IntegrationInfo[] = []): typeof fetc
 
         return jsonResponse({
           location,
-          data: { attemptID: "con_story_cmd", time: { created: now, expires: now + 600_000 } },
+          data: { attemptID: "con_lab_cmd", time: { created: now, expires: now + 600_000 } },
         })
       }
 
@@ -706,7 +711,7 @@ export function createStoryFetch(overrides: IntegrationInfo[] = []): typeof fetc
     if (pathname.startsWith("/api/credential/")) return noContentResponse()
 
     if (pathname === "/api/experimental/usage/limits") {
-      return jsonResponse({ location, data: null })
+      return jsonResponse({ location, data: usageLimits })
     }
 
     if (pathname === "/api/agent") {
@@ -737,9 +742,9 @@ export function createStoryFetch(overrides: IntegrationInfo[] = []): typeof fetc
 
     if (pathname === "/api/session/active") return jsonResponse({ data: {} })
 
-    if (pathname === "/api/plugin") return jsonResponse({ location, data: storyPlugins, ready: true })
+    if (pathname === "/api/plugin") return jsonResponse({ location, data: labPlugins, ready: true })
 
-    if (pathname === "/api/plugin/check") return jsonResponse({ location, data: storyPlugins })
+    if (pathname === "/api/plugin/check") return jsonResponse({ location, data: labPlugins })
 
     // Long enough to see Updating; the list keeps its flags, as a server whose check has not caught up would.
     if (pathname === "/api/plugin/update")
@@ -787,10 +792,10 @@ export function createMemoryStorage() {
   }
 }
 
-// Standalone story-server fixtures only: web persistence does not honor the storage override.
+// Standalone lab-server fixtures only: web persistence does not honor the storage override.
 // Callers use *.standalone.lab.tsx so the in-app lab never mounts these providers.
-export function DialogStoryRuntime(props: ParentProps<DialogStoryRuntimeOptions>) {
-  const servers = () => props.servers ?? [STORY_SERVER]
+export function DialogLabRuntime(props: ParentProps<DialogLabRuntimeOptions>) {
+  const servers = () => props.servers ?? [LAB_SERVER]
 
   const platform: Platform = props.platform ?? {
     platform: "web",
@@ -798,7 +803,7 @@ export function DialogStoryRuntime(props: ParentProps<DialogStoryRuntimeOptions>
     restart: async () => {},
     notify: async () => {},
     storage: createMemoryStorage(),
-    fetch: createStoryFetch(props.integrations),
+    fetch: createLabFetch(props.integrations, props.usageLimits),
   }
 
   const client = new QueryClient({
@@ -816,15 +821,15 @@ export function DialogStoryRuntime(props: ParentProps<DialogStoryRuntimeOptions>
     <PlatformProvider value={platform}>
       <QueryClientProvider client={client}>
         <PluginRoot>
-          <ServersProvider canonicalLocalServer={ServerConnection.key(STORY_SERVER)} servers={servers()}>
+          <ServersProvider canonicalLocalServer={ServerConnection.key(LAB_SERVER)} servers={servers()}>
             <SettingsProvider>
               <TabsProvider>
                 <GlobalProvider>
                   <ProjectIconsProvider>
                     <CommandProvider>
-                      <ServerProvider conn={servers()[0] ?? STORY_SERVER}>
-                        <ModelsProvider directory={STORY_DIRECTORY}>
-                          <LocationProvider directory={STORY_DIRECTORY}>
+                      <ServerProvider conn={servers()[0] ?? LAB_SERVER}>
+                        <ModelsProvider directory={LAB_DIRECTORY}>
+                          <LocationProvider directory={LAB_DIRECTORY}>
                             <LocalProvider>{props.children}</LocalProvider>
                           </LocationProvider>
                         </ModelsProvider>
