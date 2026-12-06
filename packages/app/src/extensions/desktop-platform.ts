@@ -8,6 +8,7 @@ export function withDesktopPlatform(web: Platform): Platform {
     ...web,
     platform: "desktop",
     nativeTitlebar: true,
+    openSettingsWindow: undefined,
     os: native.os,
     windowID: native.windowID,
     plugins: createPluginBridge(),

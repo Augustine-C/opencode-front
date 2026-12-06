@@ -62,7 +62,7 @@ export default function SidebarFixture() {
       >
         <SidebarToolbar
           toggle={<IconButton icon={<Icon name="layout-left" />} aria-label="Toggle sidebar" />}
-          home={<IconButton icon={<Icon name="grid-plus" />} aria-label="Home" />}
+          action={<IconButton icon={<Icon name="grid-plus" />} aria-label="Home" />}
           search={
             <button type="button" class="flex w-full items-center gap-2 px-2 rounded">
               <Icon name="magnifying-glass" size="small" />

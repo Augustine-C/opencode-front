@@ -75,7 +75,7 @@ export const useGlobal = () => ({
   serverCtx: () => serverContext,
 })
 export const useServerCtx = () => () => serverContext
-export const useServers = () => ({ list: connections, tag: (conn) => conn.displayName })
+export const useServers = () => ({ list: connections, visible: connections, tag: (conn) => conn.displayName })
 export const usePlatform = () => ({ platform: "web" })
 export const ServerConnection = { key: (conn) => conn.http.url, http: (conn) => conn.http }
 export const serverName = (conn) => conn.displayName
